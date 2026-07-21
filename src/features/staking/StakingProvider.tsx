@@ -1,12 +1,14 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { useStaking } from './useStaking'
+import { useWalletContext } from '../wallet/WalletProvider'
 
 type StakingContextValue = ReturnType<typeof useStaking>
 
 const StakingContext = createContext<StakingContextValue | null>(null)
 
 export function StakingProvider({ children }: { children: ReactNode }) {
-  const staking = useStaking()
+  const { state: walletState } = useWalletContext()
+  const staking = useStaking(walletState.account, walletState.chainId)
 
   return <StakingContext.Provider value={staking}>{children}</StakingContext.Provider>
 }
