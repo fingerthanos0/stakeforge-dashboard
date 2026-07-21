@@ -1,6 +1,7 @@
 import { Container, Stack, Typography } from '@mui/material'
 import { WalletProvider } from '../features/wallet/WalletProvider'
 import { WalletCard } from '../components/WalletCard'
+import { NetworkBanner } from '../components/NetworkBanner'
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
             StakePulse
           </Typography>
           <WalletCard />
+          <NetworkBanner />
         </Stack>
       </Container>
     </WalletProvider>
