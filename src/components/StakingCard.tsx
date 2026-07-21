@@ -1,3 +1,4 @@
+import type { FocusEvent } from 'react'
 import {
   Button,
   Card,
@@ -11,6 +12,19 @@ import { useWalletContext } from '../features/wallet/WalletProvider'
 import { useStakingContext } from '../features/staking/StakingProvider'
 import { TOKEN_DECIMALS, TOKEN_SYMBOL } from '../constants/staking'
 import { formatTokenAmount } from '../utils/amount'
+
+// Some mobile browsers report the pre-keyboard viewport size for a beat
+// after focus, so scrolling immediately can undershoot; a short delay lets
+// the (already-synced) viewport height settle first.
+const KEYBOARD_SCROLL_DELAY_MS = 250
+
+function handleAmountFocus(event: FocusEvent<HTMLInputElement>) {
+  const element = event.currentTarget
+
+  window.setTimeout(() => {
+    element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' })
+  }, KEYBOARD_SCROLL_DELAY_MS)
+}
 
 export function StakingCard() {
   const { state: walletState } = useWalletContext()
@@ -40,6 +54,7 @@ export function StakingCard() {
             label="Amount"
             value={amountInput}
             onChange={(event) => setAmountInput(event.target.value)}
+            onFocus={handleAmountFocus}
             error={Boolean(amountError)}
             helperText={amountError ?? ' '}
             disabled={isLocked || isPending}
