@@ -2,18 +2,25 @@ import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { initialWalletState, walletReducer } from './walletReducer'
 import { maskAddress } from './walletUtils'
 import { getProviderUnavailableMessage, isMobileUserAgent } from './mobileProvider'
+import { SEPOLIA_CHAIN_PARAMS, SUPPORTED_STAKING_CHAIN_ID } from '../../constants/networks'
+
+function getErrorCode(error: unknown): number | undefined {
+  if (error && typeof error === 'object' && 'code' in error) {
+    return (error as { code?: number }).code
+  }
+
+  return undefined
+}
 
 function getConnectErrorMessage(error: unknown): string {
-  if (error && typeof error === 'object' && 'code' in error) {
-    const code = (error as { code?: number }).code
+  const code = getErrorCode(error)
 
-    if (code === 4001) {
-      return 'Connection request was rejected.'
-    }
+  if (code === 4001) {
+    return 'Connection request was rejected.'
+  }
 
-    if (code === -32002) {
-      return 'A MetaMask connection request is already pending. Open MetaMask to continue.'
-    }
+  if (code === -32002) {
+    return 'A MetaMask connection request is already pending. Open MetaMask to continue.'
   }
 
   return 'Unable to connect to MetaMask.'
@@ -128,9 +135,46 @@ export function useWallet() {
     }
   }, [isMobile])
 
+  const switchToSepolia = useCallback(async () => {
+    const ethereum = window.ethereum
+
+    if (!ethereum) {
+      return
+    }
+
+    try {
+      await ethereum.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: SUPPORTED_STAKING_CHAIN_ID }],
+      })
+    } catch (error) {
+      if (getErrorCode(error) === 4902) {
+        try {
+          await ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [SEPOLIA_CHAIN_PARAMS],
+          })
+          await ethereum.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: SUPPORTED_STAKING_CHAIN_ID }],
+          })
+        } catch {
+          dispatch({
+            type: 'NETWORK_SWITCH_ERROR',
+            payload: 'Unable to add Sepolia to MetaMask.',
+          })
+        }
+        return
+      }
+
+      dispatch({ type: 'NETWORK_SWITCH_ERROR', payload: 'Unable to switch to Sepolia.' })
+    }
+  }, [])
+
   return {
     state,
     connect,
+    switchToSepolia,
     maskedAddress: state.account ? maskAddress(state.account) : null,
     isMobile,
   }

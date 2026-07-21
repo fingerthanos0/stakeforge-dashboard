@@ -16,3 +16,17 @@ export function getNetworkName(chainId: string): string {
 export function isSupportedStakingChain(chainId: string | null): boolean {
   return chainId === SUPPORTED_STAKING_CHAIN_ID
 }
+
+// Parameters for wallet_addEthereumChain, used as a fallback when
+// wallet_switchEthereumChain fails with error 4902 (chain not added yet).
+export const SEPOLIA_CHAIN_PARAMS = {
+  chainId: SUPPORTED_STAKING_CHAIN_ID,
+  chainName: 'Sepolia',
+  nativeCurrency: {
+    name: 'Sepolia Ether',
+    symbol: 'ETH',
+    decimals: 18,
+  },
+  rpcUrls: ['https://ethereum-sepolia-rpc.publicnode.com'],
+  blockExplorerUrls: ['https://sepolia.etherscan.io'],
+}

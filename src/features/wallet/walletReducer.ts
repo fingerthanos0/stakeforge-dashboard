@@ -20,6 +20,7 @@ export type WalletAction =
   | { type: 'CONNECT_ERROR'; payload: string }
   | { type: 'ACCOUNTS_CHANGED'; payload: string[] }
   | { type: 'CHAIN_CHANGED'; payload: string }
+  | { type: 'NETWORK_SWITCH_ERROR'; payload: string }
 
 export function walletReducer(state: WalletState, action: WalletAction): WalletState {
   switch (action.type) {
@@ -112,6 +113,14 @@ export function walletReducer(state: WalletState, action: WalletAction): WalletS
         error: null,
       }
     }
+
+    // The wallet is still connected on an unsupported chain — only the
+    // error message is set, not `status`, so the banner and address stay put.
+    case 'NETWORK_SWITCH_ERROR':
+      return {
+        ...state,
+        error: action.payload,
+      }
 
     default:
       return state
