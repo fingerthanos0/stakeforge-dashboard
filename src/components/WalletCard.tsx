@@ -8,10 +8,12 @@ import {
   Typography,
 } from '@mui/material'
 import { useWalletContext } from '../features/wallet/WalletProvider'
+import { getMetaMaskDeepLink } from '../features/wallet/mobileProvider'
 
 export function WalletCard() {
-  const { state, connect, maskedAddress } = useWalletContext()
+  const { state, connect, maskedAddress, isMobile } = useWalletContext()
   const isConnected = state.status === 'connected' && maskedAddress
+  const showDeepLink = isMobile && !state.providerAvailable
 
   return (
     <Card variant="outlined">
@@ -31,6 +33,10 @@ export function WalletCard() {
             >
               {maskedAddress}
             </Typography>
+          ) : showDeepLink ? (
+            <Button variant="contained" href={getMetaMaskDeepLink()}>
+              Open in MetaMask
+            </Button>
           ) : (
             <Button
               variant="contained"

@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useReducer } from 'react'
+import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { initialWalletState, walletReducer } from './walletReducer'
 import { maskAddress } from './walletUtils'
-
-const PROVIDER_UNAVAILABLE_MESSAGE =
-  'MetaMask was not detected. Install or open MetaMask to continue.'
+import { getProviderUnavailableMessage, isMobileUserAgent } from './mobileProvider'
 
 function getConnectErrorMessage(error: unknown): string {
   if (error && typeof error === 'object' && 'code' in error) {
@@ -23,12 +21,16 @@ function getConnectErrorMessage(error: unknown): string {
 
 export function useWallet() {
   const [state, dispatch] = useReducer(walletReducer, initialWalletState)
+  const isMobile = useMemo(() => isMobileUserAgent(), [])
 
   useEffect(() => {
     const ethereum = window.ethereum
 
     if (!ethereum) {
-      dispatch({ type: 'PROVIDER_UNAVAILABLE', payload: PROVIDER_UNAVAILABLE_MESSAGE })
+      dispatch({
+        type: 'PROVIDER_UNAVAILABLE',
+        payload: getProviderUnavailableMessage(isMobile),
+      })
       return
     }
 
@@ -66,13 +68,16 @@ export function useWallet() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [isMobile])
 
   const connect = useCallback(async () => {
     const ethereum = window.ethereum
 
     if (!ethereum) {
-      dispatch({ type: 'PROVIDER_UNAVAILABLE', payload: PROVIDER_UNAVAILABLE_MESSAGE })
+      dispatch({
+        type: 'PROVIDER_UNAVAILABLE',
+        payload: getProviderUnavailableMessage(isMobile),
+      })
       return
     }
 
@@ -97,11 +102,12 @@ export function useWallet() {
     } catch (error) {
       dispatch({ type: 'CONNECT_ERROR', payload: getConnectErrorMessage(error) })
     }
-  }, [])
+  }, [isMobile])
 
   return {
     state,
     connect,
     maskedAddress: state.account ? maskAddress(state.account) : null,
+    isMobile,
   }
 }
