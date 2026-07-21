@@ -1,0 +1,18 @@
+export const SUPPORTED_STAKING_CHAIN_ID = '0xaa36a7'
+
+export const NETWORK_NAMES: Record<string, string> = {
+  '0x1': 'Ethereum Mainnet',
+  '0xaa36a7': 'Sepolia',
+  '0x89': 'Polygon',
+  '0x38': 'BNB Smart Chain',
+}
+
+export function getNetworkName(chainId: string): string {
+  return NETWORK_NAMES[chainId] ?? `Chain ${chainId}`
+}
+
+// Only Sepolia unlocks staking. Every other chain — recognized or not —
+// gets the same unsupported-network banner and locked controls.
+export function isSupportedStakingChain(chainId: string | null): boolean {
+  return chainId === SUPPORTED_STAKING_CHAIN_ID
+}
