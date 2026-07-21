@@ -70,6 +70,30 @@ export function useWallet() {
     }
   }, [isMobile])
 
+  useEffect(() => {
+    const ethereum = window.ethereum
+
+    if (!ethereum) {
+      return
+    }
+
+    const handleAccountsChanged = (accounts: string[]) => {
+      dispatch({ type: 'ACCOUNTS_CHANGED', payload: accounts })
+    }
+
+    const handleChainChanged = (chainId: string) => {
+      dispatch({ type: 'CHAIN_CHANGED', payload: chainId })
+    }
+
+    ethereum.on('accountsChanged', handleAccountsChanged)
+    ethereum.on('chainChanged', handleChainChanged)
+
+    return () => {
+      ethereum.removeListener('accountsChanged', handleAccountsChanged)
+      ethereum.removeListener('chainChanged', handleChainChanged)
+    }
+  }, [])
+
   const connect = useCallback(async () => {
     const ethereum = window.ethereum
 

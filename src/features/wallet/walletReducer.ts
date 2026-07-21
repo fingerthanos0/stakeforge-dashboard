@@ -18,6 +18,8 @@ export type WalletAction =
   | { type: 'CONNECT_START' }
   | { type: 'CONNECT_SUCCESS'; payload: { account: string; chainId: string } }
   | { type: 'CONNECT_ERROR'; payload: string }
+  | { type: 'ACCOUNTS_CHANGED'; payload: string[] }
+  | { type: 'CHAIN_CHANGED'; payload: string }
 
 export function walletReducer(state: WalletState, action: WalletAction): WalletState {
   switch (action.type) {
@@ -78,6 +80,38 @@ export function walletReducer(state: WalletState, action: WalletAction): WalletS
         status: 'error',
         error: action.payload,
       }
+
+    case 'ACCOUNTS_CHANGED': {
+      const [account] = action.payload
+
+      if (!account) {
+        return {
+          ...state,
+          status: 'disconnected',
+          account: null,
+          error: null,
+        }
+      }
+
+      return {
+        ...state,
+        status: 'connected',
+        account,
+        error: null,
+      }
+    }
+
+    case 'CHAIN_CHANGED': {
+      const chainId = action.payload
+
+      return {
+        ...state,
+        chainId,
+        networkName: getNetworkName(chainId),
+        isSupportedNetwork: isSupportedStakingChain(chainId),
+        error: null,
+      }
+    }
 
     default:
       return state
