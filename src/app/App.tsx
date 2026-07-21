@@ -5,6 +5,7 @@ import { WalletCard } from '../components/WalletCard'
 import { NetworkBanner } from '../components/NetworkBanner'
 import { StakingCard } from '../components/StakingCard'
 import { RewardCounter } from '../components/RewardCounter'
+import { TransactionReceiptCard } from '../components/TransactionReceiptCard'
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <NetworkBanner />
             <StakingCard />
             <RewardCounter />
+            <TransactionReceiptCard />
           </Stack>
         </Container>
       </StakingProvider>
